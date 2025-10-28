@@ -1,0 +1,1181 @@
+
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tic-Tac-Toe</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <!-- Load Tone.js for sound effects -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.min.js"></script>
+    <style>
+        /* CSS Variables for Theming */
+        :root { /* Default Light Mode (Original Blue) */
+            --bg-color: #f4f7f6;
+            --text-color: #333;
+            --board-bg: #ffffff;
+            --cell-bg: #fdfdfd;
+            --cell-hover: #f0f0f0;
+            --border-color: #e0e0e0;
+            --x-color: #4a90e2; /* Blue for X */
+            --o-color: #f5a623; /* Orange for O */
+            --win-bg: rgba(74, 144, 226, 0.1);
+            --win-line-color: #e24a4a;
+            --button-bg: #4a90e2;
+            --button-text: #ffffff;
+            --button-hover: #3a7bc8;
+            --shadow: 0 10px 25px rgba(0, 0, 0, 0.05);
+            --button-secondary-bg: #f0f0f0;
+            --button-secondary-text: #555;
+            --button-secondary-hover: #e0e0e0;
+            --button-active-bg: var(--button-bg);
+            --button-active-text: var(--button-text);
+            --score-bg: var(--button-secondary-bg);
+            --x-glow: 0 0 12px 2px rgba(74, 144, 226, 0.7);
+            --o-glow: 0 0 12px 2px rgba(245, 166, 35, 0.7);
+            --watermark-color: #b0b0b0;
+        }
+
+        body.dark-mode {
+            --bg-color: #1a1a2e;
+            --text-color: #e0e0e0;
+            --board-bg: #1e1e3f;
+            --cell-bg: #2a2a4e;
+            --cell-hover: #3a3a5e;
+            --border-color: #3f3f5f;
+            --x-color: #50e3c2; /* Teal for X */
+            --o-color: #f7b731; /* Yellow for O */
+            --win-bg: rgba(80, 227, 194, 0.1);
+            --win-line-color: #f44336;
+            --button-bg: #50e3c2;
+            --button-text: #1a1a2e;
+            --button-hover: #40c0a0;
+            --shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+            --button-secondary-bg: #2a2a4e;
+            --button-secondary-text: #e0e0e0;
+            --button-secondary-hover: #3a3a5e;
+            --button-active-bg: var(--button-bg);
+            --button-active-text: var(--button-text);
+            --score-bg: var(--button-secondary-bg);
+            --x-glow: 0 0 12px 2px rgba(80, 227, 194, 0.7);
+            --o-glow: 0 0 12px 2px rgba(247, 183, 49, 0.7);
+            --watermark-color: #4a4a6e;
+        }
+
+        /* Base Styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+
+        .game-container {
+            text-align: center;
+            width: 100%;
+            max-width: 400px;
+        }
+
+        /* --- Game Setup Screen --- */
+        #gameSetup {
+            background-color: var(--board-bg);
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            transition: all 0.3s ease;
+        }
+
+        #gameSetup.hidden { display: none; }
+        #difficultySetup.hidden { display: none; }
+
+        #gameSetup h2 {
+            font-size: 1.25rem;
+            color: var(--text-color);
+            margin-bottom: 15px;
+        }
+
+        .choice-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+        
+        #difficultySetup .choice-grid {
+            grid-template-columns: 1fr 1fr 1fr;
+        }
+
+        .choice-btn {
+            padding: 15px;
+            font-size: 1.1rem; 
+            font-weight: 700;
+            border: 2px solid var(--border-color);
+            border-radius: 8px;
+            background-color: var(--button-secondary-bg);
+            color: var(--button-secondary-text);
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        
+        /* Make X/O and PvP/PvC buttons slightly larger */
+        #gameSetup .choice-grid:not(#difficultySetup .choice-grid) .choice-btn {
+             font-size: 1.2rem;
+        }
+
+        .choice-btn:hover {
+            background-color: var(--button-secondary-hover);
+        }
+
+        .choice-btn.active {
+            background-color: var(--button-active-bg);
+            color: var(--button-active-text);
+            border-color: var(--button-active-bg);
+        }
+
+        #startGameButton {
+            width: 100%;
+            padding: 15px 30px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--button-text);
+            background-color: var(--button-bg);
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        #startGameButton:hover {
+            background-color: var(--button-hover);
+        }
+
+        /* --- Main Game Screen --- */
+        #gameScreen {
+            display: none; /* Hidden by default */
+        }
+        
+        #gameScreen.visible {
+            display: block;
+        }
+        
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+        }
+
+        .header-controls {
+            display: flex;
+            align-items: center;
+            gap: 15px; /* Spacing between icons */
+        }
+
+        /* Floating About Button */
+        #aboutButton {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 101; /* Above modal overlay */
+            background-color: var(--button-bg);
+            color: var(--button-text);
+            border: none;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            font-size: 1.75rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+        #aboutButton:hover {
+            background-color: var(--button-hover);
+            transform: scale(1.05);
+        }
+
+        /* Base style for header icon buttons */
+        .icon-btn {
+            background: none;
+            border: none;
+            color: var(--text-color);
+            cursor: pointer;
+            padding: 5px;
+            border-radius: 50%;
+            width: 36px;
+            height: 36px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: all 0.2s ease;
+        }
+        .icon-btn:hover {
+            background-color: var(--cell-hover);
+        }
+        .icon-btn svg {
+            width: 24px;
+            height: 24px;
+            stroke: currentColor;
+            stroke-width: 2;
+            fill: none;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
+        /* Theme Toggle Icons */
+        /* Default: Light mode. Show moon icon */
+        body:not(.dark-mode) #theme-toggle-btn .icon-moon { display: block; }
+        body:not(.dark-mode) #theme-toggle-btn .icon-sun { display: none; }
+
+        /* Dark mode. Show sun icon */
+        body.dark-mode #theme-toggle-btn .icon-sun { display: block; }
+        body.dark-mode #theme-toggle-btn .icon-moon { display: none; }
+
+        /* Mute Button Icons */
+        #mute-btn .icon-volume-off { display: none; }
+        #mute-btn .icon-volume-on { display: block; }
+        #mute-btn.muted .icon-volume-off { display: block; }
+        #mute-btn.muted .icon-volume-on { display: none; }
+
+
+        /* Status Display */
+        #statusDisplay {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-bottom: 15px; 
+            min-height: 1.5em;
+        }
+
+        /* Score Panel */
+        #scorePanel {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .score-box {
+            background-color: var(--score-bg);
+            border: 2px solid transparent; /* Added for active state transition */
+            border-radius: 8px;
+            padding: 10px 20px;
+            width: 100px;
+            transition: all 0.3s ease;
+        }
+        
+        /* Active Turn Indicator */
+        #scoreX.active-turn {
+            box-shadow: var(--x-glow);
+            border-color: var(--x-color);
+        }
+        #scoreO.active-turn {
+            box-shadow: var(--o-glow);
+            border-color: var(--o-color);
+        }
+
+        .score-label {
+            font-size: 0.8rem;
+            font-weight: 600;
+            opacity: 0.8;
+        }
+        
+        .score-value {
+            font-size: 1.75rem;
+            font-weight: 700;
+        }
+        
+        #scoreX .score-value { color: var(--x-color); }
+        #scoreO .score-value { color: var(--o-color); }
+
+
+        /* Game Board */
+        .board {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            grid-template-rows: repeat(3, 1fr);
+            width: 100%;
+            max-width: 360px;
+            margin: 0 auto;
+            background-color: var(--board-bg);
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            overflow: hidden;
+            border: 1px solid var(--border-color);
+            position: relative; /* For win line positioning */
+        }
+
+        /* Board Cells */
+        .cell {
+            width: 100%;
+            aspect-ratio: 1 / 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 4rem; /* Responsive font size */
+            font-weight: 700;
+            cursor: pointer;
+            background-color: var(--cell-bg);
+            border: 1px solid var(--border-color);
+            transition: background-color 0.2s ease;
+        }
+
+        /* Clean grid lines by removing redundant borders */
+        .cell:nth-child(1), .cell:nth-child(2), .cell:nth-child(3) { border-top: none; }
+        .cell:nth-child(7), .cell:nth-child(8), .cell:nth-child(9) { border-bottom: none; }
+        .cell:nth-child(1), .cell:nth-child(4), .cell:nth-child(7) { border-left: none; }
+        .cell:nth-child(3), .cell:nth-child(6), .cell:nth-child(9) { border-right: none; }
+
+        .cell:not(.x):not(.o):hover {
+            background-color: var(--cell-hover);
+        }
+
+        /* Player Styles & Animation */
+        .cell.x, .cell.o {
+            cursor: not-allowed;
+            animation: pop-in 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .cell.x { color: var(--x-color); }
+        .cell.o { color: var(--o-color); }
+
+        /* Winning Cell Style */
+        .cell.win {
+            background-color: var(--win-bg);
+        }
+
+        /* --- Win Line --- */
+        #win-line {
+            position: absolute;
+            background-color: var(--win-line-color);
+            height: 6px;
+            border-radius: 3px;
+            display: none;
+            transition: all 0.3s ease-out;
+            transform-origin: center center;
+        }
+        #win-line.show { display: block; }
+        /* Row Wins */
+        .win-line-0 { width: 90%; top: 16.66%; left: 5%; }
+        .win-line-1 { width: 90%; top: 50%; left: 5%; transform: translateY(-50%); }
+        .win-line-2 { width: 90%; top: 83.33%; left: 5%; }
+        /* Column Wins */
+        .win-line-3 { width: 90%; top: 50%; left: 16.66%; transform: translate(-50%, -50%) rotate(90deg); }
+        .win-line-4 { width: 90%; top: 50%; left: 50%; transform: translate(-50%, -50%) rotate(90deg); }
+        .win-line-5 { width: 90%; top: 50%; left: 83.33%; transform: translate(-50%, -50%) rotate(90deg); }
+        /* Diagonal Wins */
+        .win-line-6 { width: 120%; top: 50%; left: 50%; transform: translate(-50%, -50%) rotate(45deg); }
+        .win-line-7 { width: 120%; top: 50%; left: 50%; transform: translate(-50%, -50%) rotate(-45deg); }
+
+
+        /* Buttons */
+        .game-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 25px;
+        }
+
+        .game-btn {
+            padding: 12px 30px;
+            font-size: 1rem;
+            font-weight: 600;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        #restartButton {
+            color: var(--button-text);
+            background-color: var(--button-bg);
+        }
+        #restartButton:hover { background-color: var(--button-hover); }
+        #restartButton:active { transform: scale(0.98); }
+
+        #changeSettingsButton {
+            color: var(--button-secondary-text);
+            background-color: var(--button-secondary-bg);
+            border: 1px solid var(--border-color);
+        }
+        #changeSettingsButton:hover { background-color: var(--button-secondary-hover); }
+        #changeSettingsButton:active { transform: scale(0.98); }
+
+        /* Watermark */
+        #watermark {
+            margin-top: 20px;
+            font-size: 0.85rem;
+            color: var(--watermark-color);
+            transition: color 0.3s ease;
+        }
+
+        /* Animations */
+        @keyframes pop-in {
+            0% { transform: scale(0.5); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        
+        /* Responsive */
+        @media (max-width: 400px) {
+            h1 { font-size: 2rem; }
+            .cell { font-size: 3rem; }
+            .game-btn { padding: 10px 20px; font-size: 0.9rem; }
+            .choice-btn { font-size: 1rem; padding: 12px; }
+            #gameSetup { padding: 20px; }
+            .switch-label { display: none; }
+            .score-box { width: 90px; padding: 8px 15px; }
+            .score-value { font-size: 1.5rem; }
+        }
+
+        /* --- About Modal --- */
+        .modal {
+            display: none; /* Hidden by default */
+            position: fixed; /* Stay in place */
+            z-index: 100; /* Sit on top */
+            left: 0; top: 0;
+            width: 100%; /* Full width */
+            height: 100%; /* Full height */
+            overflow: auto; /* Enable scroll if needed */
+            background-color: rgba(0,0,0,0.5); /* Black w/ opacity */
+            justify-content: center;
+            align-items: center;
+            transition: opacity 0.3s ease;
+        }
+        .modal.visible { display: flex; }
+
+        .modal-content {
+            background-color: var(--board-bg);
+            color: var(--text-color);
+            margin: auto;
+            padding: 25px;
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            width: 90%;
+            max-width: 450px;
+            animation: slide-in 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 15px;
+            margin-bottom: 20px;
+        }
+        .modal-header h2 { font-size: 1.5rem; color: var(--text-color); }
+        .close-button {
+            color: var(--text-color);
+            font-size: 2rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: opacity 0.2s;
+        }
+        .close-button:hover { opacity: 0.7; }
+        .modal-body p {
+            font-size: 1rem;
+            line-height: 1.6;
+            margin-bottom: 15px;
+        }
+        .modal-body ul { list-style-position: inside; padding-left: 10px; }
+        .modal-body li { margin-bottom: 10px; }
+
+        @keyframes slide-in {
+            from { transform: scale(0.8) translateY(20px); opacity: 0; }
+            to { transform: scale(1) translateY(0); opacity: 1; }
+        }
+    </style>
+</head>
+<body class="dark-mode"> <!-- Default is dark mode -->
+
+    <div class="game-container">
+
+        <!-- Game Setup Screen -->
+        <div id="gameSetup">
+            <h2>Choose your mark:</h2>
+            <div class="choice-grid">
+                <button id="chooseX" class="choice-btn mark-choice active">X</button>
+                <button id="chooseO" class="choice-btn mark-choice">O</button>
+            </div>
+            <h2>Choose your mode:</h2>
+            <div class="choice-grid">
+                <button id="modePvP" class="choice-btn mode-choice active">Player vs Player</button>
+                <button id="modePvC" class="choice-btn mode-choice">Player vs CPU</button>
+            </div>
+            
+            <div id="difficultySetup" class="hidden">
+                <h2>Choose difficulty:</h2>
+                <div class="choice-grid">
+                    <button id="levelEasy" class="choice-btn difficulty-choice">Easy</button>
+                    <button id="levelMedium" class="choice-btn difficulty-choice active">Medium</button>
+                    <button id="levelHard" class="choice-btn difficulty-choice">Hard</button>
+                </div>
+            </div>
+
+            <button id="startGameButton">Start Game</button>
+        </div>
+
+        <!-- Main Game Screen -->
+        <div id="gameScreen">
+            <header>
+                <h1>Tic-Tac-Toe</h1>
+                <div class="header-controls">
+                    <!-- Mute Button -->
+                    <button id="mute-btn" class="icon-btn" aria-label="Toggle sound">
+                        <svg class="icon-volume-on" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+                            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                            <path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+                        </svg>
+                        <svg class="icon-volume-off" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+                            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                            <line x1="23" y1="9" x2="17" y2="15"></line>
+                            <line x1="17" y1="9" x2="23" y2="15"></line>
+                        </svg>
+                    </button>
+                    <!-- Theme Toggle Button -->
+                    <button id="theme-toggle-btn" class="icon-btn" aria-label="Toggle theme">
+                        <!-- Sun Icon (for dark mode) -->
+                        <svg class="icon-sun" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+                            <circle cx="12" cy="12" r="5"></circle>
+                            <line x1="12" y1="1" x2="12" y2="3"></line>
+                            <line x1="12" y1="21" x2="12" y2="23"></line>
+                            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+                            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+                            <line x1="1" y1="12" x2="3" y2="12"></line>
+                            <line x1="21" y1="12" x2="23" y2="12"></line>
+                            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+                            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+                        </svg>
+                        <!-- Moon Icon (for light mode) -->
+                        <svg class="icon-moon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+                            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                        </svg>
+                    </button>
+                </div>
+            </header>
+
+            <div id="statusDisplay">Player X's turn</div>
+            
+            <div id="scorePanel">
+                <div id="scoreX" class="score-box">
+                    <div class="score-label">X (Player)</div>
+                    <div id="scoreXValue" class="score-value">0</div>
+                </div>
+                <div id="scoreDraw" class="score-box">
+                    <div class="score-label">Draws</div>
+                    <div id="scoreDrawValue" class="score-value">0</div>
+                </div>
+                <div id="scoreO" class="score-box">
+                    <div class="score-label">O (CPU)</div>
+                    <div id="scoreOValue" class="score-value">0</div>
+                </div>
+            </div>
+            
+            <div class="board">
+                <div data-cell-index="0" class="cell"></div>
+                <div data-cell-index="1" class="cell"></div>
+                <div data-cell-index="2" class="cell"></div>
+                <div data-cell-index="3" class="cell"></div>
+                <div data-cell-index="4" class="cell"></div>
+                <div data-cell-index="5" class="cell"></div>
+                <div data-cell-index="6" class="cell"></div>
+                <div data-cell-index="7" class="cell"></div>
+                <div data-cell-index="8" class="cell"></div>
+                <div id="win-line"></div>
+            </div>
+            
+            <div class="game-buttons">
+                <button id="restartButton" class="game-btn">Restart</button>
+                <button id="changeSettingsButton" class="game-btn">Change Settings</button>
+            </div>
+
+            <!-- Watermark -->
+            <div id="watermark">Developed by Aman Mehta</div>
+        </div>
+    </div>
+
+    <!-- About Modal -->
+    <div id="aboutModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>About & Rules</h2>
+                <span id="closeModalButton" class="close-button">&times;</span>
+            </div>
+            <div class="modal-body">
+                <p><strong>Features:</strong></p>
+                <ul>
+                    <li>Player vs. Player Mode</li>
+                    <li>Player vs. CPU Mode (Easy, Medium, and Hard AI)</li>
+                    <li>Choice of 'X' or 'O'</li>
+                    <li>Light & Dark Modes</li> <!-- Simplified -->
+                    <li>Animated winning line</li>
+                    <li>Scorekeeping & Sound Effects</li>
+                    <li>Mute Button & Turn Indicator</li>
+                </ul>
+                <p style="margin-top: 20px;"><strong>Rules:</strong></p>
+                <ul>
+                    <li>'X' always goes first.</li> 
+                    <li>Players take turns placing their mark ('X' or 'O') on the 3x3 grid.</li>
+                    <li>The first player to get three of their marks in a row (horizontally, vertically, or diagonally) wins.</li>
+                    <li>If all 9 squares are filled and no one has won, the game is a draw.</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- About Button (Floating) -->
+    <button id="aboutButton" class="game-btn">?</button>
+
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // --- DOM Elements ---
+            const statusDisplay = document.getElementById('statusDisplay');
+            const board = document.querySelector('.board');
+            const cells = document.querySelectorAll('.cell');
+            const restartButton = document.getElementById('restartButton');
+            const themeToggleBtn = document.getElementById('theme-toggle-btn');
+            const winLine = document.getElementById('win-line');
+            const aboutButton = document.getElementById('aboutButton');
+            const aboutModal = document.getElementById('aboutModal');
+            const closeModalButton = document.getElementById('closeModalButton');
+
+            // Setup Screen Elements
+            const gameSetup = document.getElementById('gameSetup');
+            const gameScreen = document.getElementById('gameScreen');
+            const chooseX = document.getElementById('chooseX');
+            const chooseO = document.getElementById('chooseO');
+            const modePvP = document.getElementById('modePvP');
+            const modePvC = document.getElementById('modePvC');
+            const difficultySetup = document.getElementById('difficultySetup');
+            const levelEasy = document.getElementById('levelEasy');
+            const levelMedium = document.getElementById('levelMedium');
+            const levelHard = document.getElementById('levelHard');
+            const startGameButton = document.getElementById('startGameButton');
+            const changeSettingsButton = document.getElementById('changeSettingsButton');
+
+            // Score Panel Elements
+            const scorePanel = document.getElementById('scorePanel');
+            const scoreXBox = document.getElementById('scoreX'); 
+            const scoreOBox = document.getElementById('scoreO'); 
+            const scoreXLabel = document.querySelector('#scoreX .score-label');
+            const scoreOLabel = document.querySelector('#scoreO .score-label');
+            const scoreXValueEl = document.getElementById('scoreXValue');
+            const scoreOValueEl = document.getElementById('scoreOValue');
+            const scoreDrawValueEl = document.getElementById('scoreDrawValue');
+            
+            const muteBtn = document.getElementById('mute-btn');
+
+            // --- Game State ---
+            let gameActive = true;
+            let currentPlayer = 'X';
+            let gameState = ["", "", "", "", "", "", "", "", ""];
+            let gameMode = 'pvp'; // 'pvp' or 'pvc'
+            let playerMark = 'X';
+            let computerMark = 'O';
+            let isPlayerTurn = true; // For PVC mode
+            let difficultyLevel = 'medium'; // 'easy', 'medium', 'hard'
+            let score = { X: 0, O: 0, D: 0 };
+            let isMuted = false; 
+            
+            // Sound Effects (Tone.js)
+            let clickSound, winSound, drawSound;
+            
+            // Function to initialize sounds on user interaction
+            function setupSounds() {
+                // Check if sounds are already created
+                if (!clickSound) {
+                    clickSound = new Tone.Synth({
+                        oscillator: { type: 'sine' },
+                        envelope: { attack: 0.001, decay: 0.1, sustain: 0, release: 0.1 }
+                    }).toDestination();
+                }
+                if (!winSound) {
+                    winSound = new Tone.PluckSynth().toDestination();
+                }
+                if (!drawSound) {
+                    drawSound = new Tone.Synth({
+                        oscillator: { type: 'triangle' },
+                        envelope: { attack: 0.01, decay: 0.2, sustain: 0, release: 0.2 }
+                    }).toDestination();
+                }
+            }
+
+            // --- Constants ---
+            const winningConditions = [
+                [0, 1, 2], [3, 4, 5], [6, 7, 8], // Rows
+                [0, 3, 6], [1, 4, 7], [2, 5, 8], // Columns
+                [0, 4, 8], [2, 4, 6]  // Diagonals
+            ];
+            
+            const winMessage = () => `Player ${currentPlayer} has won!`;
+            const drawMessage = () => `Game ended in a draw!`;
+            const currentPlayerTurn = () => `Player ${currentPlayer}'s turn`;
+
+            // --- Functions ---
+
+            // --- Setup Functions ---
+            function handleSetupChoice(e) {
+                const clicked = e.target;
+                
+                if (clicked.classList.contains('mark-choice')) {
+                    chooseX.classList.remove('active');
+                    chooseO.classList.remove('active');
+                } else if (clicked.classList.contains('mode-choice')) {
+                    modePvP.classList.remove('active');
+                    modePvC.classList.remove('active');
+                    // Show/Hide difficulty based on mode
+                    if (clicked.id === 'modePvC') {
+                        difficultySetup.classList.remove('hidden');
+                    } else {
+                        difficultySetup.classList.add('hidden');
+                    }
+                } else if (clicked.classList.contains('difficulty-choice')) {
+                    levelEasy.classList.remove('active');
+                    levelMedium.classList.remove('active');
+                    levelHard.classList.remove('active');
+                }
+                
+                clicked.classList.add('active');
+            }
+
+            async function handleStartGame() {
+                // Start Tone.js context on first user gesture
+                if (Tone.context.state !== 'running') {
+                    await Tone.start();
+                }
+                setupSounds(); // Initialize or confirm sounds are ready
+                
+                // Read settings
+                playerMark = chooseX.classList.contains('active') ? 'X' : 'O';
+                computerMark = (playerMark === 'X') ? 'O' : 'X';
+                gameMode = modePvP.classList.contains('active') ? 'pvp' : 'pvc';
+                
+                if (levelEasy.classList.contains('active')) difficultyLevel = 'easy';
+                else if (levelMedium.classList.contains('active')) difficultyLevel = 'medium';
+                else difficultyLevel = 'hard';
+
+                // Update score labels based on mode
+                if (gameMode === 'pvc') {
+                    scoreXLabel.textContent = (playerMark === 'X') ? 'X (You)' : 'X (CPU)';
+                    scoreOLabel.textContent = (playerMark === 'O') ? 'O (You)' : 'O (CPU)';
+                } else {
+                    scoreXLabel.textContent = 'X (Player 1)';
+                    scoreOLabel.textContent = 'O (Player 2)';
+                }
+                
+                // Show game screen, hide setup
+                gameSetup.classList.add('hidden');
+                gameScreen.classList.add('visible');
+
+                initializeGame();
+            }
+            
+            function handleChangeSettings() {
+                gameScreen.classList.remove('visible');
+                gameSetup.classList.remove('hidden');
+                // Reset score
+                score = { X: 0, O: 0, D: 0 };
+                updateScoreDisplay();
+            }
+
+            // --- Score & UI Functions ---
+            function updateScoreDisplay() {
+                scoreXValueEl.textContent = score.X;
+                scoreOValueEl.textContent = score.O;
+                scoreDrawValueEl.textContent = score.D;
+            }
+            
+            function updateTurnIndicator() {
+                if (!gameActive) {
+                    scoreXBox.classList.remove('active-turn');
+                    scoreOBox.classList.remove('active-turn');
+                    return;
+                }
+                
+                if (currentPlayer === 'X') {
+                    scoreXBox.classList.add('active-turn');
+                    scoreOBox.classList.remove('active-turn');
+                } else {
+                    scoreXBox.classList.remove('active-turn');
+                    scoreOBox.classList.add('active-turn');
+                }
+            }
+
+
+            // --- Game Functions ---
+            // 1. Initialize Game
+            function initializeGame() {
+                gameActive = true;
+                currentPlayer = 'X'; // X always starts
+                statusDisplay.innerHTML = currentPlayerTurn();
+                cells.forEach(cell => {
+                    cell.innerHTML = "";
+                    cell.classList.remove('x', 'o', 'win');
+                });
+                gameState = ["", "", "", "", "", "", "", "", ""];
+                
+                // Reset win line
+                winLine.classList.remove('show');
+                winLine.className = 'win-line'; // Reset all win-line classes
+                
+                updateTurnIndicator(); // Set glow for 'X'
+
+                // Handle PVC start
+                if (gameMode === 'pvc') {
+                    if (computerMark === 'X') {
+                        isPlayerTurn = false;
+                        triggerComputerMove();
+                    } else {
+                        isPlayerTurn = true;
+                    }
+                } else {
+                    isPlayerTurn = true; // Always player's turn in PvP
+                }
+            }
+
+            // 2. Handle a cell being clicked
+            function handleCellClick(e) {
+                const clickedCell = e.target;
+                const clickedCellIndex = parseInt(clickedCell.getAttribute('data-cell-index'));
+
+                // PVC: Check if it's the player's turn
+                if (gameMode === 'pvc' && !isPlayerTurn) {
+                    return;
+                }
+                
+                // If cell is already played or game is over, do nothing
+                if (gameState[clickedCellIndex] !== "" || !gameActive) {
+                    return;
+                }
+
+                // Play click sound
+                if (!isMuted && clickSound) {
+                    clickSound.triggerAttackRelease("C4", "0.05s");
+                }
+                
+                // Process the move
+                handleCellPlayed(clickedCell, clickedCellIndex);
+                
+                // Check result. If game not over, check for CPU move.
+                if (!handleResultValidation()) {
+                    if (gameMode === 'pvc' && gameActive) {
+                        isPlayerTurn = false;
+                        triggerComputerMove();
+                    }
+                }
+            }
+
+            // 3. Update game state and UI for the played cell
+            function handleCellPlayed(clickedCell, clickedCellIndex) {
+                gameState[clickedCellIndex] = currentPlayer;
+                clickedCell.innerHTML = currentPlayer;
+                clickedCell.classList.add(currentPlayer.toLowerCase());
+            }
+
+            // 4. Check for win or draw
+            function handleResultValidation() {
+                let roundWon = false;
+                let winningComboIndex = -1;
+
+                for (let i = 0; i < winningConditions.length; i++) {
+                    const winCondition = winningConditions[i];
+                    let a = gameState[winCondition[0]];
+                    let b = gameState[winCondition[1]];
+                    let c = gameState[winCondition[2]];
+
+                    if (a === '' || b === '' || c === '') {
+                        continue;
+                    }
+                    if (a === b && b === c) {
+                        roundWon = true;
+                        winningComboIndex = i;
+                        break;
+                    }
+                }
+
+                if (roundWon) {
+                    statusDisplay.innerHTML = winMessage();
+                    gameActive = false;
+                    // Highlight winning cells and draw line
+                    winningConditions[winningComboIndex].forEach(index => {
+                        cells[index].classList.add('win');
+                    });
+                    drawWinLine(winningComboIndex);
+                    
+                    // Update score
+                    score[currentPlayer]++;
+                    updateScoreDisplay();
+                    updateTurnIndicator(); // Remove glow
+                    // Play win sound
+                    if(!isMuted && winSound) {
+                        winSound.triggerAttackRelease("C5", "0.5s", Tone.now() + 0.1);
+                        winSound.triggerAttackRelease("G5", "0.5s", Tone.now() + 0.3);
+                    }
+                    
+                    return true; // Game over
+                }
+
+                // Check for Draw
+                let roundDraw = !gameState.includes("");
+                if (roundDraw) {
+                    statusDisplay.innerHTML = drawMessage();
+                    gameActive = false;
+                    
+                    score.D++;
+                    updateScoreDisplay();
+                    updateTurnIndicator(); // Remove glow
+                    // Play draw sound
+                    if(!isMuted && drawSound) {
+                        drawSound.triggerAttackRelease("A2", "0.3s");
+                    }
+                    
+                    return true; // Game over
+                }
+
+                // If no win/draw, change player
+                handlePlayerChange();
+                return false; // Game not over
+            }
+            
+            // 5. Switch to the next player
+            function handlePlayerChange() {
+                currentPlayer = currentPlayer === "X" ? "O" : "X";
+                statusDisplay.innerHTML = currentPlayerTurn();
+                updateTurnIndicator(); // Update glow
+            }
+
+            // 6. Handle Restart Button
+            function handleRestartGame() {
+                initializeGame();
+            }
+            
+            // 7. Theme Toggle Function
+            function handleThemeToggle() {
+                document.body.classList.toggle('dark-mode');
+            }
+            
+            // 8. Mute Toggle Function
+            function handleMuteToggle() {
+                isMuted = !isMuted;
+                muteBtn.classList.toggle('muted', isMuted);
+            }
+
+            // 9. Draw Winning Line
+            function drawWinLine(index) {
+                winLine.classList.add('win-line-' + index, 'show');
+            }
+
+            // --- Modal Functions ---
+            function openModal() {
+                aboutModal.classList.add('visible');
+            }
+
+            function closeModal() {
+                aboutModal.classList.remove('visible');
+            }
+
+            // --- AI Functions ---
+            function triggerComputerMove() {
+                statusDisplay.innerHTML = "CPU is thinking...";
+                setTimeout(() => {
+                    const bestMoveIndex = findBestMove(); // This will route to easy/med/hard
+                    const cell = cells[bestMoveIndex]; 
+
+                    // Play CPU click sound (slightly different pitch)
+                    if (!isMuted && clickSound) {
+                        clickSound.triggerAttackRelease("C3", "0.05s"); 
+                    }
+                    
+                    handleCellPlayed(cell, bestMoveIndex);
+                    
+                    if (!handleResultValidation()) {
+                        isPlayerTurn = true; // Give turn back to player
+                        statusDisplay.innerHTML = currentPlayerTurn();
+                    }
+                }, 700); // Add a small delay
+            }
+
+            // AI Router
+            function findBestMove() {
+                if (difficultyLevel === 'easy') {
+                    return findEasyMove();
+                } else if (difficultyLevel === 'medium') {
+                    return findMediumMove();
+                } else {
+                    return findHardMove();
+                }
+            }
+
+            // Easy AI (Random)
+            function findEasyMove() {
+                let emptyCells = [];
+                gameState.forEach((cell, index) => {
+                    if (cell === "") {
+                        emptyCells.push(index);
+                    }
+                });
+                return emptyCells[Math.floor(Math.random() * emptyCells.length)];
+            }
+
+            // Medium AI (Heuristics)
+            function findMediumMove() {
+                // 1. Check if CPU can win
+                for (let i = 0; i < 9; i++) {
+                    if (gameState[i] === "") {
+                        gameState[i] = computerMark; // Try move
+                        if (checkWinner(computerMark)) {
+                            gameState[i] = ""; // Undo move
+                            return i;
+                        }
+                        gameState[i] = ""; // Undo move
+                    }
+                }
+
+                // 2. Check if Player can win (and block)
+                for (let i = 0; i < 9; i++) {
+                    if (gameState[i] === "") {
+                        gameState[i] = playerMark; // Try move
+                        if (checkWinner(playerMark)) {
+                            gameState[i] = ""; // Undo move
+                            return i;
+                        }
+                        gameState[i] = ""; // Undo move
+                    }
+                }
+
+                // 3. Take center
+                if (gameState[4] === "") {
+                    return 4;
+                }
+
+                // 4. Take empty corner
+                const corners = [0, 2, 6, 8];
+                const emptyCorners = corners.filter(i => gameState[i] === "");
+                if (emptyCorners.length > 0) {
+                    return emptyCorners[Math.floor(Math.random() * emptyCorners.length)];
+                }
+
+                // 5. Take empty side
+                const sides = [1, 3, 5, 7];
+                const emptySides = sides.filter(i => gameState[i] === "");
+                if (emptySides.length > 0) {
+                    return emptySides[Math.floor(Math.random() * emptySides.length)];
+                }
+                
+                return gameState.findIndex(cell => cell === ""); // Fallback
+            }
+
+            // Hard AI (Minimax)
+            function findHardMove() {
+                let bestScore = -Infinity;
+                let bestMove;
+                
+                for (let i = 0; i < 9; i++) {
+                    if (gameState[i] === "") {
+                        gameState[i] = computerMark;
+                        let score = minimax(gameState, false);
+                        gameState[i] = ""; // Undo
+                        if (score > bestScore) {
+                            bestScore = score;
+                            bestMove = i;
+                        }
+                    }
+                }
+                return bestMove;
+            }
+
+            function minimax(board, isMaximizing) {
+                // Check for terminal states
+                if (checkWinner(computerMark, board)) return 10;
+                if (checkWinner(playerMark, board)) return -10;
+                if (board.every(cell => cell !== "")) return 0; // Draw
+
+                if (isMaximizing) { // CPU's turn
+                    let bestScore = -Infinity;
+                    for (let i = 0; i < 9; i++) {
+                        if (board[i] === "") {
+                            board[i] = computerMark;
+                            let score = minimax(board, false);
+                            board[i] = "";
+                            bestScore = Math.max(score, bestScore);
+                        }
+                    }
+                    return bestScore;
+                } else { // Player's turn
+                    let bestScore = Infinity;
+                    for (let i = 0; i < 9; i++) {
+                        if (board[i] === "") {
+                            board[i] = playerMark;
+                            let score = minimax(board, true);
+                            board[i] = "";
+                            bestScore = Math.min(score, bestScore);
+                        }
+                    }
+                    return bestScore;
+                }
+            }
+
+
+            // Helper for Minimax
+            function checkWinner(mark, board = gameState) { 
+                for (const condition of winningConditions) {
+                    if (condition.every(index => board[index] === mark)) {
+                        return true;
+                    }
+                }
+                return false;
+            }
+
+            // --- Event Listeners ---
+            cells.forEach(cell => cell.addEventListener('click', handleCellClick));
+            restartButton.addEventListener('click', handleRestartGame);
+            themeToggleBtn.addEventListener('click', handleThemeToggle);
+            muteBtn.addEventListener('click', handleMuteToggle); 
+
+            // Setup Listeners
+            chooseX.addEventListener('click', handleSetupChoice);
+            chooseO.addEventListener('click', handleSetupChoice);
+            modePvP.addEventListener('click', handleSetupChoice);
+            modePvC.addEventListener('click', handleSetupChoice);
+            levelEasy.addEventListener('click', handleSetupChoice);
+            levelMedium.addEventListener('click', handleSetupChoice);
+            levelHard.addEventListener('click', handleSetupChoice);
+            startGameButton.addEventListener('click', handleStartGame);
+            changeSettingsButton.addEventListener('click', handleChangeSettings);
+
+            // Modal Listeners
+            aboutButton.addEventListener('click', openModal);
+            closeModalButton.addEventListener('click', closeModal);
+            window.addEventListener('click', (event) => {
+                // Close modal if user clicks on the background overlay
+                if (event.target == aboutModal) {
+                    closeModal();
+                }
+            });
+
+        });
+    </script>
+</body>
+</html>
+
